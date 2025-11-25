@@ -3,7 +3,6 @@
 import pytest
 import allure
 from api.order_api import OrderAPI
-from helpers.data_generator import generate_order_data
 
 
 @allure.suite("Получение заказов пользователя")
@@ -12,17 +11,9 @@ class TestGetUserOrders:
 
     @allure.title("Получить заказы авторизованного пользователя")
     @allure.description("Проверка получения списка заказов с авторизацией")
-    def test_get_orders_with_auth_success(self, created_user, ingredients):
+    def test_get_orders_with_auth_success(self, authorized_user_with_order):
         """Тест успешного получения заказов с авторизацией"""
-        user_data, access_token, refresh_token = created_user
-        
-        # Создаем заказ для пользователя
-        selected_ingredients = ingredients[:2]
-        order_data = generate_order_data(selected_ingredients)
-        create_response = OrderAPI.create_order(order_data, access_token)
-        
-        assert create_response.status_code == 200, \
-            f"Не удалось создать заказ. Код: {create_response.status_code}"
+        access_token = authorized_user_with_order
         
         # Получаем список заказов
         response = OrderAPI.get_user_orders(access_token)

@@ -4,7 +4,7 @@ import pytest
 import allure
 from api.user_api import UserAPI
 from api.order_api import OrderAPI
-from helpers.data_generator import generate_user_data
+from helpers.data_generator import generate_user_data, generate_order_data
 
 
 @pytest.fixture
@@ -92,3 +92,20 @@ def ingredients():
     ingredient_ids = [ingredient["_id"] for ingredient in ingredients_data]
     
     return ingredient_ids
+
+
+@pytest.fixture
+def authorized_user_with_order(created_user, ingredients):
+    """
+    Готовит пользователя, у которого гарантирован хотя бы один заказ.
+    Нужен для атомарных тестов получения заказов.
+    """
+    _, access_token, _ = created_user
+    selected_ingredients = ingredients[:2] or ingredients
+    order_data = generate_order_data(selected_ingredients)
+
+    create_response = OrderAPI.create_order(order_data, access_token)
+    if create_response.status_code != 200:
+        pytest.fail(f"Не удалось создать заказ. Код: {create_response.status_code}")
+
+    return access_token
